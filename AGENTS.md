@@ -10,7 +10,9 @@
 
 - 第 1 步已完成：`check_data.py` 核对 ESC-10 数据（400 条、10 类、5 fold、44.1 kHz 单声道 PCM16、恰好 5.000 秒）。
 - 第 2 步已完成：`features.py` 提取全部 log-Mel 特征并缓存到 `data/esc50/cache/esc10_logmel.npz`（`features [400,501,64]` float32 + folds/targets/categories/filenames），每类示例图在 `experiments/logmel_per_class.png`。
-- 待做：dataset（读缓存 + 标准化）→ model（LSTM 沿 T 逐帧扫描，取最后隐状态送线性分类头）→ 训练与评估（含失败样例分析）。
+- 第 3-6 步已完成（2026-08-24）：`dataset.py`（fold 划分 + 类别重映射 + 训练 fold 统计量标准化）、`model.py`（单层 LSTM 128 隐状态 + 线性头，参数量 100,618）、`train.py`（单 batch 过拟合检查 + 60 轮固定训练）、`evaluate.py`（混淆矩阵 + 失败样例）。fold 1 准确率 66.2%（53/80），最差类 chainsaw 0%（主要被 sea_waves 吃掉）。产物：`experiments/lstm_esc10.pt`、`train_curves.png`、`confusion_matrix.png`、`failure_cases.png`。
+- 待做（用户本人的学习交付）：特征说明（讲清 501×64 谱包络链条与各前端参数理由）、失败样例人工归因。
+- 注意：ESC-10 原始 target 不连续，`dataset.py` 用 sorted(类别名) 重映射为 0..9；npz 缓存含 object 数组，`np.load` 需 `allow_pickle=True`。
 
 ## 运行环境与命令
 
