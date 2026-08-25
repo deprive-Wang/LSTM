@@ -46,7 +46,7 @@ def overfit_single_batch() -> bool:
 
     原理：模型有 10 万参数，记忆 32 条样本绰绰有余。如果几百步后
     loss 还压不下去，说明问题不在"学不动"，而在管线本身有 bug
-    （数据形状错、loss 接错、梯度没回传等）——先修管线再谈训练。
+    数据形状错、loss 接错、梯度没回传等）——先修管线再谈训练。
     """
     split = load_split()
     # next(iter(loader)) 取第一个 batch：iter 把 DataLoader 变成迭代器，
