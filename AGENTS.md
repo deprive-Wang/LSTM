@@ -11,14 +11,20 @@
 - 第 1 步已完成：`check_data.py` 核对 ESC-10 数据（400 条、10 类、5 fold、44.1 kHz 单声道 PCM16、恰好 5.000 秒）。
 - 第 2 步已完成：`features.py` 提取全部 log-Mel 特征并缓存到 `data/esc50/cache/esc10_logmel.npz`（`features [400,501,64]` float32 + folds/targets/categories/filenames），每类示例图在 `experiments/logmel_per_class.png`。
 - 第 3-6 步已完成（2026-08-24）：`dataset.py`（fold 划分 + 类别重映射 + 训练 fold 统计量标准化）、`model.py`（单层 LSTM 128 隐状态 + 线性头，参数量 100,618）、`train.py`（单 batch 过拟合检查 + 60 轮固定训练）、`evaluate.py`（混淆矩阵 + 失败样例）。fold 1 准确率 66.2%（53/80），最差类 chainsaw 0%（主要被 sea_waves 吃掉）。产物：`experiments/lstm_esc10.pt`、`train_curves.png`、`confusion_matrix.png`、`failure_cases.png`。
-- 待做（用户本人的学习交付）：特征说明（讲清 501×64 谱包络链条与各前端参数理由）、失败样例人工归因。
+- 实验文档已完成：`实验文档.md` 说明 501×64 log-Mel 特征链、LSTM 与 Transformer 自注意力的对照、实验结果和失败样例归因。
 - 注意：ESC-10 原始 target 不连续，`dataset.py` 用 sorted(类别名) 重映射为 0..9；npz 缓存含 object 数组，`np.load` 需 `allow_pickle=True`。
 
 ## 运行环境与命令
 
 - **Python 必须用** `E:\miniconda\envs\lstm_audio\python.exe`（3.11.16，librosa 0.11.0、torch 2.5.1+cu121 且本机 CUDA 可用）。ZCode 全局默认的 codex-runtime Python 没有这些依赖，不要用它跑本项目。
-- 运行脚本：`E:\miniconda\envs\lstm_audio\python.exe features.py`（在项目根目录执行；路径用 `Path(__file__).parent` 锚定）。
-- 训练阶段直接读 `data/esc50/cache/esc10_logmel.npz`，不要再碰 wav 原件。
+- 在项目根目录执行：
+  - 数据检查：`E:\miniconda\envs\lstm_audio\python.exe check_data.py`
+  - 特征提取与缓存：`E:\miniconda\envs\lstm_audio\python.exe features.py`
+  - 划分/标准化校验：`E:\miniconda\envs\lstm_audio\python.exe dataset.py`
+  - 模型 shape 校验：`E:\miniconda\envs\lstm_audio\python.exe model.py`
+  - 训练：`E:\miniconda\envs\lstm_audio\python.exe train.py`
+  - 评估：`E:\miniconda\envs\lstm_audio\python.exe evaluate.py`
+- 训练直接读 `data/esc50/cache/esc10_logmel.npz`，不要再碰 wav 原件；重跑 `features.py` 仅在明确需要重建缓存时进行。
 
 ## 数据规则（不可违反）
 
@@ -40,5 +46,6 @@
 
 ## 目录与仓库注意
 
-- 根目录**不是** git 仓库；`data/esc50/` 是克隆的 ESC-50 官方数据集仓库（自带 `.git`、`tests/`），只当数据源用，不要修改或在其中跑 git 命令。
+- 项目根目录是 Git 仓库；`data/esc50/` 是克隆的 ESC-50 官方数据集仓库（自带 `.git`、`tests/`），只当数据源用，不要修改或在其中跑 git 命令。
 - `.gitignore` 已排除 `data/`、`experiments/`、`__pycache__/`；`experiments/` 是实验输出目录，可再生，不是长期资产。
+- 修改前先读对应脚本顶部 docstring 和 `实验文档.md`；跨数据处理、模型结构或评估逻辑的改动要同步更新实验文档。
